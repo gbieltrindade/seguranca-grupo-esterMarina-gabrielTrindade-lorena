@@ -1,0 +1,303 @@
+================================================================
+VALIDAÇÃO CRUZADA - ETAPA 2 (T01 a T08)
+Avaliador : seguranca-grupo-esterMarina-gabrielTrindade-lorena (Ester Marina, Gabriel Trindade, Lorena Alice)
+Avaliado  : seguranca-grupo-esterMarina-gabrielTrindade-lorena (autoavaliação)
+Repositório: https://github.com/gbieltrindade/seguranca-grupo-esterMarina-gabrielTrindade-lorena
+Data da execução: 30/11/2026
+Ambiente REAL de execução: Linux 6.18.44-fc-v1045 (bash) | Python 3.13.18 | cryptography via venv isolado
+Observação: ambiente de execução = Linux/bash (não Windows/PowerShell). Equivalentes usados:
+  Get-FileHash -> sha256sum e hashlib; $LASTEXITCODE -> $? (registrado como 'exit code').
+================================================================
+
+================================================================
+T01 - Instalação e execução conforme README
+================================================================
+$ git show-ref --tags
+--- stdout ---
+0d4e5d1a8ca688e38150876d6730e8a4bf4ecac0 refs/tags/v1.0-entrega
+--- stderr ---
+--- exit code: 0 ---
+
+$ git rev-parse --short 'v1.0-entrega^{commit}'
+--- stdout ---
+623ccd0
+--- stderr ---
+--- exit code: 0 ---
+
+$ git rev-parse --short HEAD
+--- stdout ---
+623ccd0
+--- stderr ---
+--- exit code: 0 ---
+
+$ git status --porcelain --untracked-files=no
+--- stdout ---
+--- stderr ---
+--- exit code: 0 ---
+
+$ python3 -m venv .tmp_validacao_etapa2/venv
+--- stdout ---
+--- stderr ---
+--- exit code: 0 ---
+
+$ python --version
+--- stdout ---
+Python 3.13.18
+--- stderr ---
+--- exit code: 0 ---
+
+$ pip install -r requirements.txt
+--- stdout ---
+Collecting cryptography>=42.0 (from -r requirements.txt (line 1))
+  Using cached cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+Collecting cffi>=2.0.0 (from cryptography>=42.0->-r requirements.txt (line 1))
+  Using cached cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography>=42.0->-r requirements.txt (line 1))
+  Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Using cached cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+Using cached cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+Installing collected packages: pycparser, cffi, cryptography
+
+Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.12
+--- stderr ---
+--- exit code: 0 ---
+
+$ pip list --format=freeze | grep -i -E '^(cryptography|cffi|pycparser)=='
+--- stdout ---
+cffi==2.1.1
+cryptography==50.0.2
+pycparser==3.12
+--- stderr ---
+--- exit code: 0 ---
+
+$ python src/seguranca.py --help
+--- stdout ---
+usage: seguranca [-h] comando ...
+
+Hash SHA-256 e assinatura digital Ed25519 de arquivos.
+
+positional arguments:
+  comando
+    keygen    gera par de chaves Ed25519 (PEM)
+    hash      calcula o SHA-256 de um arquivo
+    check     compara o SHA-256 do arquivo com uma referência
+    sign      assina um arquivo com a chave privada
+    verify    verifica a assinatura de um arquivo
+
+options:
+  -h, --help  show this help message and exit
+--- stderr ---
+--- exit code: 0 ---
+
+================================================================
+T02 - SHA-256 de arquivo conhecido
+================================================================
+$ python src/seguranca.py hash .tmp_validacao_etapa2/doc_avaliado.txt
+--- stdout ---
+c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814
+--- stderr ---
+--- exit code: 0 ---
+
+$ sha256sum .tmp_validacao_etapa2/doc_avaliado.txt
+--- stdout ---
+c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814  .tmp_validacao_etapa2/doc_avaliado.txt
+--- stderr ---
+--- exit code: 0 ---
+
+$ python -I -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" .tmp_validacao_etapa2/doc_avaliado.txt
+--- stdout ---
+c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814
+--- stderr ---
+--- exit code: 0 ---
+
+[VERIFICAÇÃO] ferramenta=c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814 | sha256sum=c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814 | hashlib=c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814
+
+[VERIFICAÇÃO] 64 hex minúsculos: SIM | igual aos cálculos independentes: SIM | exit code da ferramenta: 0
+
+================================================================
+T03 - Modificar arquivo e comparar com hash original
+================================================================
+$ python src/seguranca.py check .tmp_validacao_etapa2/doc_avaliado.txt c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814
+--- stdout ---
+HASH CONFERE: o arquivo corresponde ao hash de referência.
+--- stderr ---
+--- exit code: 0 ---
+
+[AÇÃO] 1 byte (primeiro byte, XOR 0x01) alterado em cópia: .tmp_validacao_etapa2/doc_t03_modificado.txt
+$ sha256sum .tmp_validacao_etapa2/doc_avaliado.txt .tmp_validacao_etapa2/doc_t03_modificado.txt
+--- stdout ---
+c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814  .tmp_validacao_etapa2/doc_avaliado.txt
+c9407fd878b5a437f0aefbdc7fc9c957219193b47295f4068c02d4a9ff7dedad  .tmp_validacao_etapa2/doc_t03_modificado.txt
+--- stderr ---
+--- exit code: 0 ---
+
+$ python src/seguranca.py check .tmp_validacao_etapa2/doc_t03_modificado.txt c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814
+--- stdout ---
+HASH DIVERGENTE: o arquivo NÃO corresponde ao hash de referência.
+  calculado:  c9407fd878b5a437f0aefbdc7fc9c957219193b47295f4068c02d4a9ff7dedad
+  referência: c28f3f178b39b73bbbfdd116c54ce05e54151ca5d2c0c39cac9ba5e2c081d814
+--- stderr ---
+--- exit code: 1 ---
+
+[VERIFICAÇÃO] check(original)=0 (esperado 0) | check(modificado)=1 (esperado != 0)
+
+================================================================
+T04 - Gerar par de chaves Ed25519
+================================================================
+$ python src/seguranca.py keygen .tmp_validacao_etapa2/priv_avaliado.pem .tmp_validacao_etapa2/pub_avaliado.pem
+--- stdout ---
+Chave privada gravada em: .tmp_validacao_etapa2/priv_avaliado.pem
+Chave pública gravada em: .tmp_validacao_etapa2/pub_avaliado.pem
+ATENÇÃO: mantenha a chave privada em sigilo.
+--- stderr ---
+--- exit code: 0 ---
+
+$ head -n1 .tmp_validacao_etapa2/priv_avaliado.pem; tail -n1 .tmp_validacao_etapa2/priv_avaliado.pem; head -n1 .tmp_validacao_etapa2/pub_avaliado.pem; tail -n1 .tmp_validacao_etapa2/pub_avaliado.pem
+--- stdout ---
+-----BEGIN PRIVATE KEY-----
+-----END PRIVATE KEY-----
+-----BEGIN PUBLIC KEY-----
+-----END PUBLIC KEY-----
+--- stderr ---
+--- exit code: 0 ---
+
+$ openssl pkey -in .tmp_validacao_etapa2/priv_avaliado.pem -noout -text | head -n1
+--- stdout ---
+ED25519 Private-Key:
+--- stderr ---
+--- exit code: 0 ---
+
+$ openssl pkey -pubin -in .tmp_validacao_etapa2/pub_avaliado.pem -noout -text | head -n1
+--- stdout ---
+ED25519 Public-Key:
+--- stderr ---
+--- exit code: 0 ---
+
+$ openssl pkey -in .tmp_validacao_etapa2/priv_avaliado.pem -pubout | diff - .tmp_validacao_etapa2/pub_avaliado.pem && echo 'chave publica corresponde a privada'
+--- stdout ---
+chave publica corresponde a privada
+--- stderr ---
+--- exit code: 0 ---
+
+================================================================
+T05 - Assinar e verificar arquivo original
+================================================================
+$ python src/seguranca.py sign .tmp_validacao_etapa2/doc_avaliado.txt .tmp_validacao_etapa2/priv_avaliado.pem .tmp_validacao_etapa2/doc_avaliado.sig
+--- stdout ---
+Assinatura gerada em: .tmp_validacao_etapa2/doc_avaliado.sig (64 bytes)
+--- stderr ---
+--- exit code: 0 ---
+
+$ stat -c '%n: %s bytes' .tmp_validacao_etapa2/doc_avaliado.sig
+--- stdout ---
+.tmp_validacao_etapa2/doc_avaliado.sig: 64 bytes
+--- stderr ---
+--- exit code: 0 ---
+
+$ python src/seguranca.py verify .tmp_validacao_etapa2/doc_avaliado.txt .tmp_validacao_etapa2/pub_avaliado.pem .tmp_validacao_etapa2/doc_avaliado.sig
+--- stdout ---
+ASSINATURA VÁLIDA: o arquivo é íntegro e foi assinado pela chave privada correspondente.
+--- stderr ---
+--- exit code: 0 ---
+
+[VERIFICAÇÃO] sign=0 verify=0 (esperado 0 e 0)
+
+================================================================
+T06 - Alterar arquivo após assinatura
+================================================================
+[AÇÃO] 1 byte alterado em cópia: .tmp_validacao_etapa2/doc_t06_alterado.txt (assinatura original mantida)
+$ python src/seguranca.py verify .tmp_validacao_etapa2/doc_t06_alterado.txt .tmp_validacao_etapa2/pub_avaliado.pem .tmp_validacao_etapa2/doc_avaliado.sig
+--- stdout ---
+ASSINATURA INVÁLIDA: o arquivo foi alterado ou a chave/assinatura não corresponde.
+--- stderr ---
+--- exit code: 1 ---
+
+[VERIFICAÇÃO] verify(alterado)=1 (esperado != 0)
+
+================================================================
+T07 - Verificar assinatura com outra chave pública
+================================================================
+$ python src/seguranca.py keygen .tmp_validacao_etapa2/priv_outra.pem .tmp_validacao_etapa2/pub_outra.pem
+--- stdout ---
+Chave privada gravada em: .tmp_validacao_etapa2/priv_outra.pem
+Chave pública gravada em: .tmp_validacao_etapa2/pub_outra.pem
+ATENÇÃO: mantenha a chave privada em sigilo.
+--- stderr ---
+--- exit code: 0 ---
+
+$ python src/seguranca.py verify .tmp_validacao_etapa2/doc_avaliado.txt .tmp_validacao_etapa2/pub_outra.pem .tmp_validacao_etapa2/doc_avaliado.sig
+--- stdout ---
+ASSINATURA INVÁLIDA: o arquivo foi alterado ou a chave/assinatura não corresponde.
+--- stderr ---
+--- exit code: 1 ---
+
+[VERIFICAÇÃO] verify(outra chave)=1 (esperado != 0)
+
+================================================================
+T08 - Interoperabilidade cruzada
+================================================================
+[AÇÃO] Instância 'avaliadora' independente: cópia exportada da tag v1.0-entrega para .tmp_validacao_etapa2/avaliador/ (git archive),
+        executada a partir de outro diretório, gerando chaves e assinatura próprias.
+$ git archive v1.0-entrega src requirements.txt | tar -x -C .tmp_validacao_etapa2/avaliador
+--- stdout ---
+--- stderr ---
+--- exit code: 0 ---
+
+$ python .tmp_validacao_etapa2/avaliador/src/seguranca.py keygen .tmp_validacao_etapa2/priv_avaliador.pem .tmp_validacao_etapa2/pub_avaliador.pem
+--- stdout ---
+Chave privada gravada em: .tmp_validacao_etapa2/priv_avaliador.pem
+Chave pública gravada em: .tmp_validacao_etapa2/pub_avaliador.pem
+ATENÇÃO: mantenha a chave privada em sigilo.
+--- stderr ---
+--- exit code: 0 ---
+
+$ python .tmp_validacao_etapa2/avaliador/src/seguranca.py sign .tmp_validacao_etapa2/doc_avaliado.txt .tmp_validacao_etapa2/priv_avaliador.pem .tmp_validacao_etapa2/sig_avaliador.sig
+--- stdout ---
+Assinatura gerada em: .tmp_validacao_etapa2/sig_avaliador.sig (64 bytes)
+--- stderr ---
+--- exit code: 0 ---
+
+$ stat -c '%n: %s bytes' .tmp_validacao_etapa2/sig_avaliador.sig
+--- stdout ---
+.tmp_validacao_etapa2/sig_avaliador.sig: 64 bytes
+--- stderr ---
+--- exit code: 0 ---
+
+$ python src/seguranca.py verify .tmp_validacao_etapa2/doc_avaliado.txt .tmp_validacao_etapa2/pub_avaliador.pem .tmp_validacao_etapa2/sig_avaliador.sig
+--- stdout ---
+ASSINATURA VÁLIDA: o arquivo é íntegro e foi assinado pela chave privada correspondente.
+--- stderr ---
+--- exit code: 0 ---
+
+[COMPLEMENTO - fora da classificação] Conferência com OpenSSL (implementação independente):
+$ openssl pkeyutl -verify -pubin -inkey .tmp_validacao_etapa2/pub_avaliador.pem -rawin -in .tmp_validacao_etapa2/doc_avaliado.txt -sigfile .tmp_validacao_etapa2/sig_avaliador.sig
+--- stdout ---
+Signature Verified Successfully
+--- stderr ---
+--- exit code: 0 ---
+
+$ openssl pkeyutl -verify -pubin -inkey .tmp_validacao_etapa2/pub_avaliado.pem -rawin -in .tmp_validacao_etapa2/doc_avaliado.txt -sigfile .tmp_validacao_etapa2/doc_avaliado.sig
+--- stdout ---
+Signature Verified Successfully
+--- stderr ---
+--- exit code: 0 ---
+
+[VERIFICAÇÃO] verify(assinatura do avaliador)=0 (esperado 0)
+
+================================================================
+INTEGRIDADE DO CÓDIGO-FONTE E LIMPEZA
+================================================================
+sha256 src/seguranca.py antes : c5f474d08e137be165e8408ee7b5b79369bf6771e386d98330a8b74fedb85b0c
+sha256 src/seguranca.py depois: c5f474d08e137be165e8408ee7b5b79369bf6771e386d98330a8b74fedb85b0c
+$ git diff --stat HEAD -- src/
+--- stdout ---
+--- stderr ---
+--- exit code: 0 ---
+
+$ git status --porcelain --untracked-files=no
+--- stdout ---
+--- stderr ---
+--- exit code: 0 ---
+
+[LIMPEZA] Diretório .tmp_validacao_etapa2 removido (verificado: não existe mais); apenas este log de evidência foi mantido.
